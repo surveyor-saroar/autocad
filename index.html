@@ -1,914 +1,1510 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoCAD 2022 UI Tutorial — Interactive Video Presentation</title>
-  <!-- Tailwind CSS for layout and utility styling -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono for crisp CAD UI typography -->
+  <title>Autodesk AutoCAD 2022 - [Drawing1.dwg]</title>
+  <!-- Google Fonts: Hind Siliguri (Bangla) & JetBrains Mono (CAD Console) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <style>
-    /* =========================================
-       GLOBAL & THEME STYLES
-       ========================================= */
     :root {
-      --cad-bg-dark: #1f252c;
-      --cad-panel: #2b333c;
-      --cad-panel-light: #353f4b;
-      --cad-border: #444f5e;
-      --cad-text: #d7dee6;
-      --neon-cyan: #00f0ff;
-      --neon-orange: #ff9d2e;
-      --neon-pink: #ff3df0;
+      --bg-chrome: #2c313a;
+      --bg-chrome-dark: #21252b;
+      --bg-chrome-hover: #3c424d;
+      --bg-chrome-active: #0078d4;
+      --border-cad: #181a1f;
+      --border-subtle: #3d434e;
+      --text-main: #d9dee6;
+      --text-muted: #98a2b3;
+      --cad-canvas-bg: #212830;
+      --cad-grid-minor: rgba(255, 255, 255, 0.045);
+      --cad-grid-major: rgba(255, 255, 255, 0.11);
+      --cad-crosshair: rgba(255, 255, 255, 0.72);
+      --accent-red: #e51400;
+      --accent-cyan: #00e5ff;
+      --accent-blue: #2b88d8;
+      --accent-green: #10b981;
+    }
+
+    body.light-canvas {
+      --cad-canvas-bg: #ffffff;
+      --cad-grid-minor: rgba(0, 0, 0, 0.055);
+      --cad-grid-major: rgba(0, 0, 0, 0.14);
+      --cad-crosshair: rgba(0, 0, 0, 0.75);
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       user-select: none;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #11161b;
-      font-family: 'Inter', sans-serif;
-      color: var(--cad-text);
-    }
-
-    /* Main 16:9 Friendly Viewport Container */
-    #app-stage {
-      position: relative;
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: var(--cad-bg-dark);
+      background: radial-gradient(circle at 50% 25%, #162235 0%, #0b1019 65%, #070a10 100%);
+      color: var(--text-main);
+      font-family: 'Segoe UI', 'Hind Siliguri', sans-serif;
+      font-size: 12px;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px;
     }
 
-    /* Custom uploaded background image layer (hidden until user uploads) */
-    #custom-bg-layer {
-      position: absolute;
-      inset: 0;
-      background-size: 100% 100%;
-      background-position: center;
-      background-repeat: no-repeat;
-      z-index: 1;
-      display: none;
+    .mono {
+      font-family: 'Consolas', 'JetBrains Mono', monospace;
     }
 
-    /* Built-in AutoCAD 2022 UI Mockup Wrapper */
-    #cad-mockup {
+    .bangla {
+      font-family: 'Hind Siliguri', 'Segoe UI', sans-serif;
+    }
+
+    /* 16:9 Studio Recording Frame */
+    #stage-frame {
       position: relative;
+      width: min(96vw, calc((100vh - 64px) * 16 / 9), 1280px);
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        0 0 32px rgba(0, 229, 255, 0.12);
+      overflow: hidden;
+      background: var(--bg-chrome-dark);
+      transition: all 0.25s ease;
+    }
+
+    body.controls-hidden #stage-frame {
+      width: min(100vw, calc(100vh * 16 / 9), 1280px);
+      border-radius: 4px;
+    }
+
+    /* Main Desktop Shell inside 16:9 Frame */
+    #app {
+      display: flex;
+      flex-direction: column;
       width: 100%;
       height: 100%;
+      overflow: hidden;
+    }
+
+    /* 1. TOP TITLE BAR */
+    #title-bar {
+      height: 30px;
+      background: #1b1f24;
+      border-bottom: 1px solid #0f1114;
       display: flex;
-      flex-direction: column;
-      z-index: 2;
-      transition: opacity 0.35s ease;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0 0 6px;
+      flex-shrink: 0;
     }
-
-    /* Dimming Overlay for Spotlight Focus Mode */
-    #spotlight-dimmer {
-      position: absolute;
-      inset: 0;
-      background: rgba(6, 12, 18, 0.72);
-      z-index: 20;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.45s ease;
-      backdrop-filter: blur(1.5px);
-    }
-    body.focus-mode #spotlight-dimmer {
-      opacity: 1;
-    }
-
-    /* =========================================
-       NEON CALLOUT ZONES & ANIMATIONS
-       ========================================= */
-    .neon-zone {
-      position: absolute;
-      border-radius: 10px;
-      pointer-events: none;
-      z-index: 25;
-      opacity: 0;
-      transform: scale(0.98);
-      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
-    }
-
-    .neon-zone.active {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* Cyan Zone (Header & Dimension) */
-    .neon-cyan {
-      border: 2px solid var(--neon-cyan);
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.55), inset 0 0 18px rgba(0, 240, 255, 0.16);
-      animation: pulseCyan 2.6s infinite ease-in-out;
-    }
-
-    /* Orange Zone (Left Draw & Editing Tools) */
-    .neon-orange {
-      border: 2px solid var(--neon-orange);
-      box-shadow: 0 0 18px rgba(255, 157, 46, 0.6), inset 0 0 18px rgba(255, 157, 46, 0.16);
-      animation: pulseOrange 2.6s infinite ease-in-out;
-    }
-
-    /* Magenta/Pink Zone (Right Navigation & Utility Tools) */
-    .neon-pink {
-      border: 2px solid var(--neon-pink);
-      box-shadow: 0 0 18px rgba(255, 61, 240, 0.6), inset 0 0 18px rgba(255, 61, 240, 0.16);
-      animation: pulsePink 2.6s infinite ease-in-out;
-    }
-
-    @keyframes pulseCyan {
-      0%, 100% { box-shadow: 0 0 14px rgba(0, 240, 255, 0.5), inset 0 0 14px rgba(0, 240, 255, 0.12); }
-      50% { box-shadow: 0 0 28px rgba(0, 240, 255, 0.9), inset 0 0 24px rgba(0, 240, 255, 0.25); }
-    }
-    @keyframes pulseOrange {
-      0%, 100% { box-shadow: 0 0 14px rgba(255, 157, 46, 0.5), inset 0 0 14px rgba(255, 157, 46, 0.12); }
-      50% { box-shadow: 0 0 28px rgba(255, 157, 46, 0.92), inset 0 0 24px rgba(255, 157, 46, 0.25); }
-    }
-    @keyframes pulsePink {
-      0%, 100% { box-shadow: 0 0 14px rgba(255, 61, 240, 0.5), inset 0 0 14px rgba(255, 61, 240, 0.12); }
-      50% { box-shadow: 0 0 28px rgba(255, 61, 240, 0.92), inset 0 0 24px rgba(255, 61, 240, 0.25); }
-    }
-
-    /* Animated Highlight Labels (Glassmorphism badges with connector lines) */
-    .callout-badge {
-      position: absolute;
-      z-index: 30;
-      padding: 10px 18px;
-      border-radius: 12px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      background: rgba(12, 20, 28, 0.82);
-      color: #ffffff;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      opacity: 0;
-      transform: translateY(10px) scale(0.95);
-      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
-    .callout-badge.active {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .badge-cyan {
-      border: 1.5px solid var(--neon-cyan);
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.45);
-    }
-    .badge-orange {
-      border: 1.5px solid var(--neon-orange);
-      box-shadow: 0 0 20px rgba(255, 157, 46, 0.45);
-    }
-    .badge-pink {
-      border: 1.5px solid var(--neon-pink);
-      box-shadow: 0 0 20px rgba(255, 61, 240, 0.45);
-    }
-
-    /* Animated Cursor Ripple on Modify / Header */
-    .cursor-ring {
-      position: absolute;
-      width: 48px;
-      height: 48px;
-      border-radius: 9999px;
-      border: 2px solid var(--neon-cyan);
-      box-shadow: 0 0 18px var(--neon-cyan);
-      pointer-events: none;
-      z-index: 35;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.6);
-    }
-    .cursor-ring.active {
-      animation: radarRipple 1.8s infinite ease-out;
-    }
-    @keyframes radarRipple {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
-      75% { opacity: 0.3; transform: translate(-50%, -50%) scale(1.45); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
-    }
-
-    /* Animated Chevrons (Left toolbar pointer) */
-    .chevron-flow {
+    .title-left {
       display: flex;
+      align-items: center;
       gap: 4px;
-      align-items: center;
     }
-    .chevron-flow span {
-      width: 10px;
-      height: 10px;
-      border-top: 3px solid var(--neon-orange);
-      border-right: 3px solid var(--neon-orange);
-      transform: rotate(45deg);
-      animation: chevronBlink 1.2s infinite;
-    }
-    .chevron-flow span:nth-child(2) { animation-delay: 0.2s; }
-    .chevron-flow span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes chevronBlink {
-      0%, 100% { opacity: 0.2; }
-      50% { opacity: 1; filter: drop-shadow(0 0 6px var(--neon-orange)); }
-    }
-
-    /* =========================================
-       BOTTOM TUTORIAL BANNER & AUDIO WAVEFORM
-       ========================================= */
-    #tutorial-banner {
-      position: fixed;
-      bottom: 66px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 45;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 10px 24px 10px 14px;
-      border-radius: 9999px;
-      background: rgba(11, 20, 30, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(0, 240, 255, 0.65);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 240, 255, 0.25);
-      max-width: 92vw;
-    }
-
-    /* Animated AI Avatar Badge */
-    .ai-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #24f3ff, #0077b6 65%, #071929);
-      border: 2px solid #9beeff;
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.75);
+    .acad-logo {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #f43f5e, #b91c1c);
+      border-radius: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      flex-shrink: 0;
-      animation: avatarFloat 3s ease-in-out infinite;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      margin-right: 4px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
     }
-    @keyframes avatarFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-
-    /* Live CSS Audio Waveform Visualizer */
-    .waveform {
+    .qat-btn {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: #cfd6e0;
+      border-radius: 2px;
       display: flex;
       align-items: center;
-      gap: 3px;
-      height: 28px;
+      justify-content: center;
+      cursor: pointer;
     }
-    .waveform .bar {
-      width: 3px;
-      border-radius: 99px;
-      background: linear-gradient(180deg, #00f0ff, #00a2ff);
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
-      animation: wave 1.1s ease-in-out infinite;
+    .qat-btn:hover { background: var(--bg-chrome-hover); color: #fff; }
+    .qat-btn svg { width: 13px; height: 13px; }
+    .title-center {
+      font-size: 11.5px;
+      color: #d8dee9;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .waveform .bar:nth-child(1) { height: 8px; animation-delay: 0.0s; }
-    .waveform .bar:nth-child(2) { height: 18px; animation-delay: 0.1s; }
-    .waveform .bar:nth-child(3) { height: 26px; animation-delay: 0.2s; }
-    .waveform .bar:nth-child(4) { height: 14px; animation-delay: 0.3s; }
-    .waveform .bar:nth-child(5) { height: 22px; animation-delay: 0.4s; }
-    .waveform .bar:nth-child(6) { height: 12px; animation-delay: 0.25s; }
-    .waveform .bar:nth-child(7) { height: 24px; animation-delay: 0.15s; }
-    .waveform .bar:nth-child(8) { height: 10px; animation-delay: 0.35s; }
-    @keyframes wave {
-      0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
-      50% { transform: scaleY(1.0); opacity: 1; }
+    .title-right {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+    .title-search {
+      height: 20px;
+      width: 155px;
+      background: #282c34;
+      border: 1px solid #3f4652;
+      border-radius: 2px;
+      color: #d0d7e2;
+      font-size: 10.5px;
+      padding: 0 6px;
+      margin-right: 10px;
+      outline: none;
+    }
+    .win-btn {
+      width: 38px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: #cfd6e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .win-btn:hover { background: #383e48; }
+    .win-btn.close:hover { background: #e81123; color: #fff; }
+
+    /* 2. CLASSIC MENU BAR */
+    #menu-bar {
+      height: 22px;
+      background: #262b33;
+      border-bottom: 1px solid #16191e;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      gap: 2px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .menu-item {
+      padding: 2px 7px;
+      font-size: 11px;
+      color: #cfd6e0;
+      border-radius: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .menu-item:hover { background: var(--bg-chrome-hover); color: #fff; }
+
+    /* 3. PROPERTIES & DIMENSION TOOLBAR */
+    #props-bar {
+      height: 32px;
+      background: #2f353f;
+      border-bottom: 1px solid #181b20;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .cad-select {
+      height: 22px;
+      background: #21252c;
+      border: 1px solid #48505e;
+      border-radius: 2px;
+      color: #e2e8f0;
+      font-size: 11px;
+      padding: 0 4px;
+      outline: none;
+      cursor: pointer;
+    }
+    .prop-sep {
+      width: 1px;
+      height: 18px;
+      background: #48505e;
+      margin: 0 2px;
+    }
+    .dim-icon-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cfd6e0;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .dim-icon-btn:hover { background: #3f4654; border-color: #5a6375; color: #fff; }
+    .dim-icon-btn svg { width: 15px; height: 15px; }
+
+    /* 4. FILE TABS */
+    #file-tabs {
+      height: 24px;
+      background: #22262e;
+      border-bottom: 1px solid #14171b;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 6px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .file-tab {
+      height: 21px;
+      padding: 0 12px;
+      background: #2d323c;
+      border: 1px solid #1a1d23;
+      border-bottom: none;
+      border-radius: 3px 3px 0 0;
+      color: #a6b0bf;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .file-tab.active {
+      background: #3a414e;
+      color: #fff;
+      font-weight: 500;
+      border-top: 2px solid var(--accent-blue);
     }
 
-    /* Floating Interactive Control Bar */
-    #control-dock {
+    /* 5. MIDDLE WORKSPACE (Left Bar + Canvas + Right Bar) */
+    #workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Left & Right Vertical Toolbars */
+    .side-toolbar {
+      width: 34px;
+      background: #2b303a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 0;
+      gap: 2px;
+      flex-shrink: 0;
+      overflow-y: auto;
+      z-index: 20;
+    }
+    #left-toolbar { border-right: 1px solid #16191e; }
+    #right-toolbar { border-left: 1px solid #16191e; }
+    .side-toolbar::-webkit-scrollbar { width: 3px; }
+    .side-toolbar::-webkit-scrollbar-thumb { background: #4a5260; }
+
+    .tool-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cfd6e0;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .tool-btn:hover {
+      background: #3e4552;
+      border-color: #5b6577;
+      color: #ffffff;
+    }
+    .tool-btn.active {
+      background: rgba(0, 120, 212, 0.35);
+      border-color: #38bdf8;
+      color: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+    }
+    .tool-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Tooltip on Hover */
+    .tool-btn::after {
+      content: attr(data-tooltip);
       position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      background: #14171d;
+      border: 1px solid #48505e;
+      color: #e2e8f0;
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-size: 11px;
+      white-space: nowrap;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      transition: opacity 0.12s;
+      display: none;
+    }
+
+    /* Dynamic JS tooltip element */
+    #cad-tooltip {
+      position: fixed;
+      display: none;
+      background: #161a20;
+      border: 1px solid #4d5666;
+      color: #f1f5f9;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 11px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 200;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    /* MAIN MODEL SPACE CANVAS */
+    #viewport {
+      flex: 1;
+      position: relative;
+      background-color: var(--cad-canvas-bg);
+      overflow: hidden;
+      cursor: crosshair;
+      transition: background-color 0.25s ease;
+    }
+
+    #grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(var(--cad-grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--cad-grid-minor) 1px, transparent 1px),
+        linear-gradient(var(--cad-grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--cad-grid-major) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+      z-index: 1;
+    }
+    #grid-overlay.hidden { display: none; }
+
+    #cad-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      display: block;
+    }
+
+    /* Top-left viewport label */
+    #viewport-label {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      font-size: 11px;
+      color: #9ca3af;
+      z-index: 5;
+      pointer-events: none;
+    }
+    body.light-canvas #viewport-label { color: #374151; }
+
+    /* Top-right ViewCube */
+    #viewcube {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      width: 82px;
+      height: 82px;
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.85;
+    }
+    .vc-compass {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px solid rgba(156, 163, 175, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vc-dir {
+      position: absolute;
+      font-size: 10px;
+      font-weight: 700;
+      color: #9ca3af;
+    }
+    .vc-dir.n { top: -8px; }
+    .vc-dir.s { bottom: -8px; }
+    .vc-dir.e { right: -9px; }
+    .vc-dir.w { left: -11px; }
+    .vc-box {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #4b5563, #374151);
+      border: 1.5px solid #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #f3f4f6;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    body.light-canvas .vc-box {
+      background: linear-gradient(135deg, #e5e7eb, #cbd5e1);
+      color: #1f2937;
+      border-color: #64748b;
+    }
+    .vc-wcs {
+      margin-top: 6px;
+      font-size: 9px;
+      padding: 1px 6px;
+      background: rgba(55, 65, 81, 0.7);
+      border: 1px solid #6b7280;
+      border-radius: 2px;
+      color: #e5e7eb;
+    }
+
+    /* Bottom-left UCS Icon */
+    #ucs-icon {
+      position: absolute;
+      bottom: 56px;
+      left: 16px;
+      width: 48px;
+      height: 48px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       EXTERNAL STUDIO CONTROL BAR (BELOW 16:9 FRAME)
+       ========================================= */
+    #auto-draw-bar {
+      position: relative;
+      z-index: 25;
+      background: rgba(15, 23, 38, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(71, 85, 105, 0.65);
+      border-radius: 8px;
+      padding: 6px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 14px;
-      background: rgba(15, 22, 30, 0.9);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      gap: 7px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      max-width: 96vw;
+      max-width: min(96vw, 1280px);
     }
-
-    .ctrl-btn {
+    #auto-draw-bar.minimized {
+      display: none;
+    }
+    #restore-bar-btn {
+      position: fixed;
+      bottom: 12px;
+      right: 14px;
+      z-index: 120;
+      display: none;
+      background: rgba(15, 23, 38, 0.88);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
       font-size: 11px;
       font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+    #restore-bar-btn.show { display: inline-flex; align-items: center; gap: 4px; }
+
+    .ad-select {
+      height: 26px;
+      background: #15181e;
+      border: 1px solid #4b5563;
+      border-radius: 4px;
+      color: #f8fafc;
+      font-size: 11.5px;
+      padding: 0 6px;
+      outline: none;
+      cursor: pointer;
+    }
+    .ad-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 4px;
+      border: 1px solid #4b5563;
+      background: #2d333d;
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      transform: translateY(-1px);
+    .ad-btn:hover { background: #3e4654; }
+    .ad-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
     }
-    .ctrl-btn.active-btn {
-      background: rgba(0, 240, 255, 0.2);
-      border-color: var(--neon-cyan);
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+    .ad-btn.primary:hover { background: #0369a1; }
+    .ad-btn.danger:hover { background: #991b1b; border-color: #ef4444; }
+    .timer-pill {
+      font-size: 11px;
+      color: #38bdf8;
+      background: #11151b;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 3px 8px;
+      min-width: 82px;
+      text-align: center;
     }
-    .ctrl-btn.orange-btn.active-btn {
-      background: rgba(255, 157, 46, 0.22);
-      border-color: var(--neon-orange);
-      box-shadow: 0 0 12px rgba(255, 157, 46, 0.35);
-    }
-    .ctrl-btn.pink-btn.active-btn {
-      background: rgba(255, 61, 240, 0.22);
-      border-color: var(--neon-pink);
-      box-shadow: 0 0 12px rgba(255, 61, 240, 0.35);
-    }
-
-    /* CAD Toolbar Icon Grid helper */
-    .cad-icon-btn {
-      width: 24px;
-      height: 24px;
+    .duration-group {
       display: flex;
       align-items: center;
-      justify-content: center;
-      border-radius: 3px;
-      color: #cfd8e3;
-      background: transparent;
-      transition: background 0.15s;
+      gap: 5px;
+      font-size: 11px;
+      color: #cbd5e1;
     }
-    .cad-icon-btn:hover {
-      background: #404d5c;
+    .duration-num {
+      width: 44px;
+      height: 24px;
+      background: #15181e;
+      border: 1px solid #4b5563;
+      border-radius: 3px;
+      color: #38bdf8;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
     }
 
-    /* Subtle AutoCAD Crosshair over drawing area */
-    .cad-crosshair-x {
-      position: absolute;
+    /* =========================================
+       VIRTUAL MOUSE POINTER (AUTO-DRAW)
+       ========================================= */
+    #virtual-mouse {
+      position: fixed;
+      top: 0;
       left: 0;
-      right: 0;
-      top: 34%;
-      height: 1px;
-      background: rgba(30, 41, 59, 0.35);
+      pointer-events: none;
+      z-index: 150;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      transform: translate(-100px, -100px);
+    }
+    #virtual-mouse.active { opacity: 1; }
+    .vm-crosshair {
+      position: absolute;
+      top: -18px;
+      left: -18px;
+      width: 36px;
+      height: 36px;
       pointer-events: none;
     }
-    .cad-crosshair-y {
+    .vm-crosshair::before, .vm-crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(0, 229, 255, 0.85);
+      box-shadow: 0 0 6px #00e5ff;
+    }
+    .vm-crosshair::before { top: 17px; left: 0; width: 36px; height: 1.5px; }
+    .vm-crosshair::after { left: 17px; top: 0; height: 36px; width: 1.5px; }
+    .vm-pickbox {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      width: 8px;
+      height: 8px;
+      border: 1px solid #00e5ff;
+    }
+    .vm-arrow {
       position: absolute;
       top: 0;
-      bottom: 0;
-      left: 65%;
-      width: 1px;
-      background: rgba(30, 41, 59, 0.35);
-      pointer-events: none;
+      left: 0;
+      width: 20px;
+      height: 20px;
+      filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.85));
+    }
+    .vm-ripple {
+      position: absolute;
+      top: -12px;
+      left: -12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #00e5ff;
+      opacity: 0;
+    }
+    #virtual-mouse.clicking .vm-ripple {
+      animation: vmClick 0.4s ease-out forwards;
+    }
+    @keyframes vmClick {
+      0% { opacity: 1; transform: scale(0.3); }
+      100% { opacity: 0; transform: scale(1.9); }
     }
 
-    /* Hide UI banner/dock helper for clean screenshots if needed */
-    .cad-dropdown {
-      background: #f1f5f9;
-      color: #0f172a;
+    /* 6. BOTTOM COMMAND LINE */
+    #command-area {
+      height: 62px;
+      background: #1c2026;
+      border-top: 1px solid #101216;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    #cmd-history {
+      flex: 1;
+      padding: 3px 10px;
       font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 2px;
-      border: 1px solid #94a3b8;
-      display: inline-flex;
+      line-height: 1.35;
+      color: #9ca3af;
+      overflow-y: auto;
+      background: #181c22;
+    }
+    #cmd-prompt-row {
+      height: 22px;
+      background: #2b303a;
+      border-top: 1px solid #3c4350;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .cmd-label {
+      color: #38bdf8;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #cmd-active-text {
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 7. STATUS BAR & LAYOUT TABS */
+    #status-bar {
+      height: 24px;
+      background: #21252c;
+      border-top: 1px solid #14171c;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-family: 'Inter', sans-serif;
+      padding: 0 6px;
+      font-size: 10.5px;
+      color: #b5bec9;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .layout-tabs {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 2px;
+    }
+    .layout-tab {
+      height: 100%;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      color: #9ca3af;
+      border-right: 1px solid #2e3440;
+    }
+    .layout-tab.active {
+      background: #363d4a;
+      color: #fff;
+      font-weight: 600;
+      border-top: 2px solid #0078d4;
+    }
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #coords-display {
+      color: #d8dee9;
+      padding: 0 8px;
+      min-width: 155px;
+      text-align: right;
+    }
+    .status-toggle {
+      padding: 2px 6px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-toggle:hover { background: #363d4a; color: #fff; }
+    .status-toggle.on {
+      background: rgba(0, 120, 212, 0.35);
+      border-color: #38bdf8;
+      color: #38bdf8;
     }
   </style>
 </head>
 <body>
-  <div id="app-stage">
-    <!-- Custom Uploaded Screenshot Background Layer -->
-    <div id="custom-bg-layer"></div>
-
-    <!-- Built-in AutoCAD 2022 UI Mockup -->
-    <div id="cad-mockup">
-      <!-- 1. TOP TITLE & MENU HEADER -->
-      <header class="w-full bg-[#242b33] border-b border-[#3d4754] select-none shrink-0 z-10">
-        <!-- Application Title Bar -->
-        <div class="flex items-center justify-between px-2 py-1 text-[11px] bg-[#1e242b] border-b border-[#343e4a]">
-          <div class="flex items-center gap-2">
-            <!-- Red AutoCAD 'A' Icon -->
-            <div class="w-5 h-5 rounded-sm bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center font-extrabold text-white text-xs shadow">A</div>
-            <div class="flex items-center gap-1.5 text-slate-300 opacity-90">
-              <span>📄</span><span>📁</span><span>💾</span><span>🖨️</span><span>↩️</span><span>↪️</span>
-            </div>
-            <span class="hidden sm:inline text-cyan-400 text-[10px] font-semibold ml-2">Share</span>
-          </div>
-          <div class="text-slate-200 font-medium tracking-wide text-[11px] truncate px-2">
-            Autodesk AutoCAD 2022 &nbsp; <span class="text-slate-400">Borhan Kaka.dwg</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <div class="hidden md:flex items-center bg-[#2f3842] border border-[#495566] rounded px-2 py-0.5 text-[10px] text-slate-400 w-36 justify-between">
-              <span>Type a keyword or phrase</span><span>🔍</span>
-            </div>
-            <span class="text-[10px] text-slate-300">👤 Sign In</span>
-          </div>
-        </div>
-
-        <!-- Menu Bar (File, Edit, View, Draw, Dimension, Modify...) -->
-        <div class="flex items-center gap-3 px-3 py-1 text-[11px] text-slate-200 overflow-x-auto no-scrollbar">
-          <span class="hover:text-cyan-300 cursor-pointer">File</span>
-          <span class="hover:text-cyan-300 cursor-pointer">Edit</span>
-          <span class="hover:text-cyan-300 cursor-pointer">View</span>
-          <span class="hover:text-cyan-300 cursor-pointer">Insert</span>
-          <span class="hover:text-cyan-300 cursor-pointer">Format</span>
-          <span class="hover:text-cyan-300 cursor-pointer">Tools</span>
-          <span class="font-semibold text-white">Draw</span>
-          <span class="font-semibold text-white">Dimension</span>
-          <span class="font-semibold text-cyan-300 relative px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50">Modify</span>
-          <span class="hover:text-cyan-300 cursor-pointer">Parametric</span>
-          <span class="hover:text-cyan-300 cursor-pointer">Window</span>
-          <span class="hover:text-cyan-300 cursor-pointer">Help</span>
-          <span class="hidden sm:inline hover:text-cyan-300 cursor-pointer">Express</span>
-          <span class="hidden sm:inline hover:text-cyan-300 cursor-pointer">YQARCH</span>
-        </div>
-
-        <!-- Document Tabs -->
-        <div class="flex items-center gap-1 px-2 pt-0.5 bg-[#20272e] text-[10px] border-t border-[#343e4a]">
-          <div class="px-3 py-0.5 text-slate-400 hover:text-white">Start</div>
-          <div class="px-3 py-0.5 bg-[#35404d] text-white font-medium rounded-t border-t border-x border-[#4c5a6a]">Borhan Kaka* &nbsp; ×</div>
-          <div class="px-2 text-slate-400">+</div>
-        </div>
-      </header>
-
-      <!-- 2. DIMENSION & SIZE TOOLS / PROPERTIES RIBBON -->
-      <section class="w-full bg-[#2c343e] border-b border-[#45505e] px-2 py-1.5 flex flex-col gap-1.5 shrink-0 z-10 overflow-x-auto">
-        <!-- Row 1: Properties (ByLayer, Standard, Scale) -->
-        <div class="flex items-center gap-1.5 min-w-max">
-          <div class="cad-dropdown w-28">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-black inline-block"></span> ByLayer</span><span>▾</span>
-          </div>
-          <div class="cad-dropdown w-28">
-            <span>─── ByLayer</span><span>▾</span>
-          </div>
-          <div class="cad-dropdown w-28">
-            <span>━━━ ByLayer</span><span>▾</span>
-          </div>
-          <div class="cad-dropdown w-24 opacity-80">
-            <span>ByColor</span><span>▾</span>
-          </div>
-          <div class="w-px h-5 bg-[#4d5968] mx-1"></div>
-          <span class="text-slate-300 text-xs font-serif font-bold px-1">A</span>
-          <div class="cad-dropdown w-28"><span>Standard</span><span>▾</span></div>
-          <span class="text-slate-300 text-xs px-1">📏</span>
-          <div class="cad-dropdown w-24"><span>1-4</span><span>▾</span></div>
-          <div class="cad-dropdown w-28"><span>Standard</span><span>▾</span></div>
-          <div class="cad-dropdown w-24"><span>Standard</span><span>▾</span></div>
-        </div>
-
-        <!-- Row 2: Layer & Quick Dimension Tools -->
-        <div class="flex items-center gap-1.5 min-w-max">
-          <div class="flex items-center gap-1 text-amber-300 text-xs px-1">
-            <span>💡</span><span>❄️</span><span>🔒</span>
-          </div>
-          <div class="cad-dropdown w-40">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-amber-500 inline-block"></span> Dimantion SLE</span><span>▾</span>
-          </div>
-          <div class="flex items-center gap-1 text-slate-200 text-xs px-1 border-l border-[#4d5968]">
-            <button class="cad-icon-btn" title="Linear">┼</button>
-            <button class="cad-icon-btn" title="Aligned">╱</button>
-            <button class="cad-icon-btn" title="Angular">∠</button>
-            <button class="cad-icon-btn" title="Radius">◠</button>
-            <button class="cad-icon-btn" title="Diameter">Ø</button>
-            <button class="cad-icon-btn" title="Leader">⬈</button>
-            <button class="cad-icon-btn" title="Table">▦</button>
-            <button class="cad-icon-btn" title="Text">A</button>
-          </div>
-          <div class="cad-dropdown w-20 ml-1"><span>1-4</span><span>▾</span></div>
-          <div class="flex items-center gap-1 text-cyan-300 text-xs px-1">
-            <span>📐</span><span>🔗</span><span>⚙️</span><span>🗂️</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. WORKSPACE BODY: LEFT BAR + DRAWING CANVAS + RIGHT BAR -->
-      <main class="flex-1 flex min-h-0 relative overflow-hidden">
-        <!-- LEFT VERTICAL TOOLBAR (Draw & Editing Tools) -->
-        <aside class="w-14 sm:w-16 bg-[#272f38] border-r border-[#434e5c] flex flex-col items-center py-2 gap-1.5 shrink-0 overflow-y-auto z-10">
-          <div class="grid grid-cols-2 gap-1 px-1">
-            <button class="cad-icon-btn" title="Line">╱</button>
-            <button class="cad-icon-btn" title="Erase">⌫</button>
-            <button class="cad-icon-btn" title="Polyline">⟋</button>
-            <button class="cad-icon-btn" title="Copy">⧉</button>
-            <button class="cad-icon-btn" title="Circle">○</button>
-            <button class="cad-icon-btn" title="Mirror">◫</button>
-            <button class="cad-icon-btn" title="Arc">⌒</button>
-            <button class="cad-icon-btn" title="Offset">⌸</button>
-            <button class="cad-icon-btn" title="Rectangle">▭</button>
-            <button class="cad-icon-btn" title="Array">⊞</button>
-            <button class="cad-icon-btn" title="Polygon">⬡</button>
-            <button class="cad-icon-btn" title="Move">✥</button>
-            <button class="cad-icon-btn" title="Ellipse">⬭</button>
-            <button class="cad-icon-btn" title="Rotate">↻</button>
-            <button class="cad-icon-btn" title="Hatch">▤</button>
-            <button class="cad-icon-btn" title="Scale">⤢</button>
-            <button class="cad-icon-btn" title="Region">▣</button>
-            <button class="cad-icon-btn" title="Trim">✂</button>
-            <button class="cad-icon-btn" title="Text">A</button>
-            <button class="cad-icon-btn" title="Fillet">╭</button>
-          </div>
-          <div class="mt-auto text-[10px] text-slate-400 font-mono pb-2">DRAW</div>
-        </aside>
-
-        <!-- CENTRAL WHITE DRAWING CANVAS (SVG Structural Blueprint) -->
-        <section class="flex-1 bg-white relative overflow-hidden flex items-center justify-center">
-          <!-- Top-left viewport label -->
-          <div class="absolute top-2 left-3 text-[11px] font-mono text-slate-600 z-10">
-            [-][Top][2D Wireframe]
-          </div>
-
-          <!-- AutoCAD Crosshairs -->
-          <div class="cad-crosshair-x"></div>
-          <div class="cad-crosshair-y"></div>
-
-          <!-- ViewCube (Top Right inside canvas) -->
-          <div class="absolute top-4 right-5 z-10 flex flex-col items-center opacity-70 pointer-events-none select-none">
-            <span class="text-[11px] font-bold text-slate-400">N</span>
-            <div class="flex items-center gap-1.5 my-0.5">
-              <span class="text-[11px] font-bold text-slate-400">W</span>
-              <div class="w-10 h-10 bg-slate-200 border-2 border-slate-400 flex items-center justify-center text-[10px] font-bold text-slate-600 shadow-inner">
-                TOP
-              </div>
-              <span class="text-[11px] font-bold text-slate-400">E</span>
-            </div>
-            <span class="text-[11px] font-bold text-slate-400">S</span>
-            <span class="mt-1 px-1.5 py-0.5 text-[9px] bg-slate-100 border border-slate-300 rounded text-slate-500">WCS</span>
-          </div>
-
-          <!-- High-Precision SVG Blueprint: Plan of Footing, SEC. A-A & Footing Schedule -->
-          <svg viewBox="0 0 920 560" class="w-full h-full max-w-[920px] max-h-[96%] object-contain p-4">
-            <!-- Plan of Footing (Left) -->
-            <g transform="translate(80, 65)">
-              <!-- Outer blue footing square -->
-              <rect x="0" y="0" width="210" height="210" fill="none" stroke="#1d4ed8" stroke-width="2.5" />
-              <!-- Diagonal slope lines -->
-              <line x1="0" y1="0" x2="72" y2="72" stroke="#64748b" stroke-width="1" />
-              <line x1="210" y1="0" x2="138" y2="72" stroke="#64748b" stroke-width="1" />
-              <line x1="0" y1="210" x2="72" y2="138" stroke="#64748b" stroke-width="1" />
-              <line x1="210" y1="210" x2="138" y2="138" stroke="#64748b" stroke-width="1" />
-              <!-- Inner pedestal -->
-              <rect x="72" y="72" width="66" height="66" fill="none" stroke="#64748b" stroke-width="1" />
-              <!-- Red Column Core -->
-              <rect x="93" y="88" width="24" height="34" fill="none" stroke="#dc2626" stroke-width="2.2" />
-              <rect x="97" y="92" width="16" height="26" fill="none" stroke="#b91c1c" stroke-width="0.9" stroke-dasharray="3,2" />
-
-              <!-- Reinforcement Magenta Bars -->
-              <line x1="15" y1="145" x2="195" y2="145" stroke="#c026d3" stroke-width="2.2" />
-              <line x1="145" y1="15" x2="145" y2="195" stroke="#c026d3" stroke-width="2.2" />
-
-              <!-- Green Dimension Lines -->
-              <line x1="0" y1="58" x2="210" y2="58" stroke="#16a34a" stroke-width="1.2" />
-              <line x1="88" y1="0" x2="88" y2="210" stroke="#16a34a" stroke-width="1.2" />
-              <text x="112" y="-6" font-size="11" fill="#0f172a" font-family="serif">3" (typical)</text>
-              <text x="180" y="52" font-size="11" fill="#0f172a" font-family="serif">3" (typical)</text>
-
-              <!-- Section Callout A - A -->
-              <text x="-22" y="110" font-size="14" font-weight="bold" fill="#dc2626" font-family="serif">A</text>
-              <text x="220" y="110" font-size="14" font-weight="bold" fill="#dc2626" font-family="serif">A</text>
-              <line x1="-22" y1="114" x2="-6" y2="114" stroke="#dc2626" stroke-width="2" />
-              <line x1="216" y1="114" x2="232" y2="114" stroke="#dc2626" stroke-width="2" />
-
-              <!-- Label -->
-              <text x="24" y="238" font-size="16" font-weight="bold" fill="#0f172a" font-family="serif" text-decoration="underline">Plan of Footing</text>
-            </g>
-
-            <!-- SEC. A-A (Right) -->
-            <g transform="translate(360, 40)">
-              <!-- Plinth Level Line -->
-              <line x1="0" y1="16" x2="120" y2="16" stroke="#334155" stroke-width="1" />
-              <text x="18" y="11" font-size="11" fill="#0f172a" font-family="serif">Plinth Level</text>
-
-              <!-- Existing Ground Level Line -->
-              <line x1="0" y1="68" x2="260" y2="68" stroke="#334155" stroke-width="1" />
-              <text x="165" y="62" font-size="11" fill="#0f172a" font-family="serif">Existing Ground Level</text>
-
-              <!-- Column Shaft -->
-              <rect x="108" y="0" width="22" height="190" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5" />
-              <!-- Column Ties -->
-              <g stroke="#0f766e" stroke-width="1">
-                <line x1="108" y1="15" x2="130" y2="15" />
-                <line x1="108" y1="35" x2="130" y2="35" />
-                <line x1="108" y1="55" x2="130" y2="55" />
-                <line x1="108" y1="105" x2="130" y2="105" />
-                <line x1="108" y1="125" x2="130" y2="125" />
-                <line x1="108" y1="145" x2="130" y2="145" />
-                <line x1="108" y1="165" x2="130" y2="165" />
-              </g>
-              <!-- Grade Beam (GB) -->
-              <rect x="106" y="72" width="26" height="24" fill="#c026d3" fill-opacity="0.35" stroke="#86198f" stroke-width="2" />
-              <text x="68" y="88" font-size="11" font-weight="bold" fill="#0f172a" font-family="serif">GB</text>
-
-              <!-- Footing Concrete Trapezoid -->
-              <path d="M22,235 L22,212 L84,195 L154,195 L216,212 L216,235 Z" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.8" />
-              <!-- Main Rebar Mat -->
-              <line x1="30" y1="227" x2="208" y2="227" stroke="#0f172a" stroke-width="2.2" />
-              <!-- Column Starter Bars -->
-              <path d="M112,180 L112,223 L90,223" fill="none" stroke="#0f172a" stroke-width="1.6" />
-              <path d="M126,180 L126,223 L148,223" fill="none" stroke="#0f172a" stroke-width="1.6" />
-
-              <!-- Sand Filling & Brick Flat Soling -->
-              <rect x="22" y="235" width="194" height="22" fill="#cbd5e1" stroke="#334155" stroke-width="1.2" />
-              <text x="80" y="250" font-size="11" fill="#0f172a" font-family="serif">Sand filling</text>
-              <line x1="22" y1="257" x2="216" y2="257" stroke="#334155" stroke-width="2" stroke-dasharray="6,3" />
-              <text x="165" y="272" font-size="11" fill="#0f172a" font-family="serif">Brick Flat Soling</text>
-
-              <!-- Dimension Lines -->
-              <line x1="242" y1="68" x2="242" y2="235" stroke="#3b82f6" stroke-width="1" />
-              <text x="247" y="155" font-size="10" fill="#0f172a" transform="rotate(-90 247,155)" font-family="serif">DF (Min)</text>
-              <text x="148" y="176" font-size="10" fill="#0f172a" font-family="serif">2.5" Clear cover</text>
-
-              <!-- Section Label -->
-              <text x="26" y="280" font-size="15" font-weight="bold" fill="#0f172a" font-family="serif" text-decoration="underline">SEC. A-A</text>
-            </g>
-
-            <!-- Footing Schedule Table (Bottom) -->
-            <g transform="translate(80, 350)" font-family="serif" font-size="10.5" fill="#0f172a">
-              <text x="0" y="-8" font-size="13" font-weight="bold">Footing Schedule</text>
-              <rect x="0" y="0" width="520" height="122" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
-              <!-- Header Lines -->
-              <line x1="0" y1="32" x2="520" y2="32" stroke="#0f172a" stroke-width="1.2" />
-              <line x1="0" y1="50" x2="520" y2="50" stroke="#0f172a" stroke-width="0.9" />
-              <line x1="0" y1="68" x2="520" y2="68" stroke="#0f172a" stroke-width="0.9" />
-              <line x1="0" y1="86" x2="520" y2="86" stroke="#0f172a" stroke-width="0.9" />
-              <line x1="0" y1="104" x2="520" y2="104" stroke="#0f172a" stroke-width="0.9" />
-
-              <!-- Vertical Dividers -->
-              <line x1="65" y1="0" x2="65" y2="104" stroke="#0f172a" stroke-width="1" />
-              <line x1="145" y1="0" x2="145" y2="104" stroke="#0f172a" stroke-width="1" />
-              <line x1="230" y1="0" x2="230" y2="104" stroke="#0f172a" stroke-width="1" />
-              <line x1="295" y1="0" x2="295" y2="104" stroke="#0f172a" stroke-width="1" />
-              <line x1="407" y1="16" x2="407" y2="104" stroke="#0f172a" stroke-width="0.8" />
-
-              <!-- Header Text -->
-              <text x="8" y="20" font-weight="bold">Footing Index</text>
-              <text x="76" y="16" font-weight="bold">Footing Size</text>
-              <text x="76" y="28" font-size="9">X (ft) &nbsp;&nbsp; Y (ft)</text>
-              <text x="155" y="16" font-weight="bold">Thickness</text>
-              <text x="155" y="28" font-size="9">T1 &nbsp; T2 &nbsp; L1</text>
-              <text x="242" y="16" font-weight="bold">Height</text>
-              <text x="245" y="28" font-size="9">H (ft)</text>
-              <text x="348" y="16" font-weight="bold">Footing Reinforcement</text>
-              <text x="342" y="28" font-size="9">Asx</text>
-              <text x="454" y="28" font-size="9">Asy</text>
-
-              <!-- Data Rows -->
-              <text x="24" y="45">F1</text><text x="75" y="45">5'-0" &nbsp;&nbsp; 5'-0"</text><text x="153" y="45">21" &nbsp; 3" &nbsp; 12"</text><text x="245" y="45">7'-0"</text><text x="303" y="45">16 mm Ø bar @ 5" c/c</text><text x="415" y="45">16 mm Ø bar @ 5" c/c</text>
-              <text x="24" y="63">F2</text><text x="75" y="63">4'-0" &nbsp;&nbsp; 7'-0"</text><text x="153" y="63">21" &nbsp; 3" &nbsp; 12"</text><text x="245" y="63">7'-0"</text><text x="303" y="63">16 mm Ø bar @ 5" c/c</text><text x="415" y="63">16 mm Ø bar @ 5" c/c</text>
-              <text x="24" y="81">F3</text><text x="75" y="81">6'-0" &nbsp;&nbsp; 7'-0"</text><text x="153" y="81">21" &nbsp; 3" &nbsp; 12"</text><text x="245" y="81">7'-0"</text><text x="303" y="81">16 mm Ø bar @ 5" c/c</text><text x="415" y="81">16 mm Ø bar @ 5" c/c</text>
-              <text x="24" y="99">F4</text><text x="75" y="99">12'-0" &nbsp; 9'-0"</text><text x="153" y="99">21" &nbsp; 3" &nbsp; 12"</text><text x="245" y="99">7'-0"</text><text x="303" y="99">16 mm Ø bar @ 5" c/c</text><text x="415" y="99">16 mm Ø bar @ 5" c/c</text>
-
-              <!-- Footer Note -->
-              <text x="165" y="117" font-size="9.5" font-weight="bold">Footing Clear Cover 3", Footing Matam 6"</text>
-            </g>
-          </svg>
-        </section>
-
-        <!-- RIGHT VERTICAL TOOLBAR (Navigation & Utility Tools) -->
-        <aside class="w-14 sm:w-16 bg-[#272f38] border-l border-[#434e5c] flex flex-col items-center py-2 gap-1.5 shrink-0 overflow-y-auto z-10">
-          <div class="grid grid-cols-2 gap-1 px-1">
-            <button class="cad-icon-btn text-red-400" title="Layers">🗂️</button>
-            <button class="cad-icon-btn text-amber-300" title="Properties">🎛️</button>
-            <button class="cad-icon-btn text-cyan-300" title="Zoom">🔍</button>
-            <button class="cad-icon-btn" title="Pan">✋</button>
-            <button class="cad-icon-btn" title="Orbit">🔄</button>
-            <button class="cad-icon-btn" title="Match">🖌️</button>
-            <button class="cad-icon-btn" title="Measure">📏</button>
-            <button class="cad-icon-btn" title="Block">🧊</button>
-            <button class="cad-icon-btn text-emerald-400" title="Plot">🖨️</button>
-            <button class="cad-icon-btn text-pink-300" title="Quick Calc">🧮</button>
-            <button class="cad-icon-btn" title="Purge">🧹</button>
-            <button class="cad-icon-btn" title="Options">⚙️</button>
-          </div>
-          <div class="mt-auto text-[10px] text-slate-400 font-mono pb-2">NAV</div>
-        </aside>
-      </main>
-    </div>
-
-    <!-- SPOTLIGHT DIMMING LAYER -->
-    <div id="spotlight-dimmer"></div>
-
-    <!-- =========================================
-         ANIMATED NEON CALLOUT ZONES (Overlays)
-         ========================================= -->
-    <!-- 1. Header & Ribbon Controls Zone (Cyan) -->
-    <div id="zone-header" class="neon-zone neon-cyan" style="top: 3%; left: 17%; right: 2%; height: 6.2%;"></div>
-    <div id="badge-header" class="callout-badge badge-cyan" style="top: 10.5%; right: 4%;">
-      <div class="text-xs sm:text-sm text-cyan-300">AutoCAD 2022 • Header &amp; Ribbon Controls</div>
-      <div class="text-[10px] text-slate-300 font-normal normal-case mt-0.5">File, Edit, View, Draw, Dimension, Modify &amp; Parametric Menus</div>
-    </div>
-    <!-- Cursor Ripple on Modify tab -->
-    <div id="cursor-modify" class="cursor-ring" style="top: 6%; left: 29%;"></div>
-
-    <!-- 2. Dimension & Size Tools / Properties Zone (Cyan) -->
-    <div id="zone-dimension" class="neon-zone neon-cyan" style="top: 10.5%; left: 1%; right: 12%; height: 8.2%;"></div>
-    <div id="badge-dimension" class="callout-badge badge-cyan" style="top: 22%; right: 12%;">
-      <div class="text-xs sm:text-sm text-cyan-300">Dimension &amp; Size Tools • Properties</div>
-      <div class="text-[10px] text-slate-300 font-normal normal-case mt-0.5">ByLayer, Linetype, Annotation Scale (1-4) &amp; Text Styles</div>
-    </div>
-
-    <!-- 3. Left Vertical Toolbar — Draw & Editing Tools (Orange) -->
-    <div id="zone-left" class="neon-zone neon-orange" style="top: 19%; left: 0.4%; width: 4.5%; bottom: 14%;"></div>
-    <div id="badge-left" class="callout-badge badge-orange flex items-center gap-3" style="top: 42%; left: 6.8%;">
-      <div class="chevron-flow"><span></span><span></span><span></span></div>
-      <div>
-        <div class="text-xs sm:text-sm text-amber-300">Draw &amp; Editing Tools</div>
-        <div class="text-[10px] text-slate-300 font-normal normal-case">(Left Bar) Line, Polyline, Circle, Trim, Move, Rotate</div>
+  <div id="stage-frame">
+  <div id="app">
+    <!-- 1. TOP TITLE BAR -->
+    <header id="title-bar">
+      <div class="title-left">
+        <div class="acad-logo" title="AutoCAD 2022">A</div>
+        <button class="qat-btn" title="New (Ctrl+N)" onclick="logCmd('Command: _NEW')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        </button>
+        <button class="qat-btn" title="Open (Ctrl+O)" onclick="logCmd('Command: _OPEN')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="qat-btn" title="Save (Ctrl+S)" onclick="logCmd('Command: _QSAVE Drawing1.dwg saved.')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        </button>
+        <button class="qat-btn" title="Undo (Ctrl+Z)" onclick="logCmd('Command: _UNDO')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button class="qat-btn" title="Redo (Ctrl+Y)" onclick="logCmd('Command: _REDO')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
+        <button class="qat-btn" title="Plot / Print (Ctrl+P)" onclick="logCmd('Command: _PLOT')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </button>
       </div>
-    </div>
-
-    <!-- 4. Right Vertical Toolbar — Navigation & Utility Tools (Pink/Magenta) -->
-    <div id="zone-right" class="neon-zone neon-pink" style="top: 19%; right: 0.4%; width: 4.5%; bottom: 14%;"></div>
-    <div id="badge-right" class="callout-badge badge-pink" style="top: 42%; right: 6.8%;">
-      <div class="text-xs sm:text-sm text-pink-300">Navigation &amp; Utility Tools</div>
-      <div class="text-[10px] text-slate-300 font-normal normal-case">(Right Bar) Layers, Zoom, Orbit, Properties &amp; ViewCube</div>
-    </div>
-
-    <!-- =========================================
-         BOTTOM GLASSMORPHISM TUTORIAL BANNER
-         ========================================= -->
-    <div id="tutorial-banner">
-      <!-- Animated AI Avatar Badge -->
-      <div class="ai-avatar">
-        <svg viewBox="0 0 24 24" class="w-7 h-7 fill-white drop-shadow">
-          <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7v1h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1v-1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2m-3.5 11a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3"/>
-        </svg>
+      <div class="title-center">Autodesk AutoCAD 2022 - [Drawing1.dwg]</div>
+      <div class="title-right">
+        <input class="title-search" type="text" placeholder="Type a keyword or phrase" readonly />
+        <button class="win-btn" title="Minimize">─</button>
+        <button class="win-btn" title="Maximize">□</button>
+        <button class="win-btn close" title="Close">✕</button>
       </div>
+    </header>
 
-      <!-- Title Text -->
-      <div class="text-white font-bold tracking-wide text-xs sm:text-base whitespace-nowrap">
-        AutoCAD Tutorial: Mastering UI, Header &amp; Side Toolbars <span class="text-cyan-400">• Episode 01</span>
-      </div>
-
-      <!-- Live CSS Audio Waveform Visualizer -->
-      <div class="waveform hidden sm:flex" aria-hidden="true">
-        <div class="bar"></div>
-        <div class="bar"></div>
-        <div class="bar"></div>
-        <div class="bar"></div>
-        <div class="bar"></div>
-        <div class="bar"></div>
-        <div class="bar"></div>
-        <div class="bar"></div>
-      </div>
-    </div>
-
-    <!-- =========================================
-         INTERACTIVE CONTROL DOCK
-         ========================================= -->
-    <nav id="control-dock">
-      <button id="btn-tour" class="ctrl-btn active-btn" onclick="toggleAutoTour()">▶ Play Auto-Tour</button>
-      <button id="btn-header" class="ctrl-btn" onclick="focusZone('header')">Header</button>
-      <button id="btn-dimension" class="ctrl-btn" onclick="focusZone('dimension')">Dimension</button>
-      <button id="btn-left" class="ctrl-btn orange-btn" onclick="focusZone('left')">Left Tools</button>
-      <button id="btn-right" class="ctrl-btn pink-btn" onclick="focusZone('right')">Right Tools</button>
-      <button id="btn-all" class="ctrl-btn" onclick="showAllZones()">Show All</button>
-      <button id="btn-reset" class="ctrl-btn" onclick="resetView()">Reset</button>
-
-      <!-- Upload Custom AutoCAD Screenshot -->
-      <label class="ctrl-btn cursor-pointer border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/20">
-        📷 Upload Screenshot
-        <input id="bg-upload" type="file" accept="image/*" class="hidden" onchange="handleBgUpload(event)" />
-      </label>
+    <!-- 2. CLASSIC MENU BAR -->
+    <nav id="menu-bar">
+      <span class="menu-item">File</span>
+      <span class="menu-item">Edit</span>
+      <span class="menu-item">View</span>
+      <span class="menu-item">Insert</span>
+      <span class="menu-item">Format</span>
+      <span class="menu-item">Tools</span>
+      <span class="menu-item">Draw</span>
+      <span class="menu-item">Dimension</span>
+      <span class="menu-item">Modify</span>
+      <span class="menu-item">Parametric</span>
+      <span class="menu-item">Window</span>
+      <span class="menu-item">Help</span>
+      <span class="menu-item">Express</span>
     </nav>
+
+    <!-- 3. PROPERTIES & DIMENSION TOOLBAR -->
+    <div id="props-bar">
+      <select class="cad-select" style="width:128px" title="Layer">
+        <option>0 (Default Layer)</option>
+        <option>Footing</option>
+        <option>Column</option>
+        <option>Wall</option>
+        <option>Dimension</option>
+        <option>Centerline</option>
+      </select>
+      <select class="cad-select" style="width:86px" title="Color">
+        <option>ByLayer</option>
+        <option>Cyan</option>
+        <option>Yellow</option>
+        <option>Red</option>
+        <option>Green</option>
+      </select>
+      <select class="cad-select" style="width:94px" title="Linetype">
+        <option>ByLayer</option>
+        <option>Continuous</option>
+        <option>CENTER</option>
+        <option>DASHED</option>
+      </select>
+      <select class="cad-select" style="width:82px" title="Text Style">
+        <option>Standard</option>
+        <option>Annotative</option>
+      </select>
+      <select class="cad-select" style="width:82px" title="Dimension Style">
+        <option>ISO-25</option>
+        <option>1-4 Scale</option>
+        <option>Standard</option>
+      </select>
+      <div class="prop-sep"></div>
+      <!-- Quick Dimension Icons -->
+      <button class="dim-icon-btn" title="Linear Dimension (DLI)" onclick="logCmd('Command: _DIMLINEAR')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6v12M20 6v12M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg>
+      </button>
+      <button class="dim-icon-btn" title="Aligned Dimension (DAL)" onclick="logCmd('Command: _DIMALIGNED')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19L19 5M5 15l4 4M15 5l4 4"/></svg>
+      </button>
+      <button class="dim-icon-btn" title="Angular Dimension (DAN)" onclick="logCmd('Command: _DIMANGULAR')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M4 19L16 7"/><path d="M12 19a8 8 0 0 0-2.4-5.7"/></svg>
+      </button>
+      <button class="dim-icon-btn" title="Radius Dimension (DRA)" onclick="logCmd('Command: _DIMRADIUS')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 12l5.5-5.5"/></svg>
+      </button>
+      <button class="dim-icon-btn" title="Diameter Dimension (DDI)" onclick="logCmd('Command: _DIMDIAMETER')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg>
+      </button>
+    </div>
+
+    <!-- 4. FILE TABS -->
+    <div id="file-tabs">
+      <div class="file-tab">Start</div>
+      <div class="file-tab active">Drawing1.dwg * <span style="opacity:0.6">×</span></div>
+    </div>
+
+    <!-- 5. MAIN WORKSPACE -->
+    <div id="workspace">
+      <!-- LEFT VERTICAL TOOLBAR (Draw Tools) -->
+      <aside id="left-toolbar" class="side-toolbar">
+        <button id="tool-line" class="tool-btn" data-tip="Line (L) - সরলরেখা" onclick="selectTask('line')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="4"/><circle cx="4" cy="20" r="1.5" fill="currentColor"/><circle cx="20" cy="4" r="1.5" fill="currentColor"/></svg>
+        </button>
+        <button id="tool-xline" class="tool-btn" data-tip="Construction Line (XL) - কন্সট্রাকশন লাইন" onclick="logCmd('Command: _XLINE')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"><line x1="2" y1="22" x2="22" y2="2"/></svg>
+        </button>
+        <button id="tool-pline" class="tool-btn" data-tip="Polyline (PL) - পলিলাইন" onclick="selectTask('room')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,18 9,8 15,15 21,6"/></svg>
+        </button>
+        <button id="tool-polygon" class="tool-btn" data-tip="Polygon (POL) - বহুভুজ" onclick="logCmd('Command: _POLYGON')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,3 20,8 20,16 12,21 4,16 4,8"/></svg>
+        </button>
+        <button id="tool-rect" class="tool-btn" data-tip="Rectangle (REC) - আয়তক্ষেত্র" onclick="selectTask('rect')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12"/></svg>
+        </button>
+        <button id="tool-arc" class="tool-btn" data-tip="Arc (A) - বৃত্তচাপ" onclick="logCmd('Command: _ARC')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18a10 10 0 0 1 16-12"/></svg>
+        </button>
+        <button id="tool-circle" class="tool-btn" data-tip="Circle (C) - বৃত্ত" onclick="selectTask('circle')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+        </button>
+        <button id="tool-spline" class="tool-btn" data-tip="Spline (SPL) - বাঁকা রেখা" onclick="logCmd('Command: _SPLINE')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18C7 4 17 20 21 6"/></svg>
+        </button>
+        <button id="tool-ellipse" class="tool-btn" data-tip="Ellipse (EL) - উপবৃত্ত" onclick="logCmd('Command: _ELLIPSE')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="9" ry="5.5"/></svg>
+        </button>
+        <button id="tool-hatch" class="tool-btn" data-tip="Hatch (H) - হ্যাচ / প্যাটার্ন" onclick="logCmd('Command: _HATCH')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16"/><line x1="4" y1="10" x2="10" y2="4"/><line x1="4" y1="16" x2="16" y2="4"/><line x1="8" y1="20" x2="20" y2="8"/><line x1="14" y1="20" x2="20" y2="14"/></svg>
+        </button>
+        <button id="tool-text" class="tool-btn" data-tip="Text (T) - লেখা" onclick="logCmd('Command: _MTEXT')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M12 6v14M8 20h8"/></svg>
+        </button>
+      </aside>
+
+      <!-- MAIN DRAWING CANVAS (MODEL SPACE) -->
+      <main id="viewport">
+        <div id="grid-overlay"></div>
+        <div id="viewport-label">[–][Top][2D Wireframe]</div>
+        <canvas id="cad-canvas"></canvas>
+
+        <!-- ViewCube (Top-Right) -->
+        <div id="viewcube">
+          <div class="vc-compass">
+            <span class="vc-dir n">N</span>
+            <span class="vc-dir s">S</span>
+            <span class="vc-dir e">E</span>
+            <span class="vc-dir w">W</span>
+            <div class="vc-box">TOP</div>
+          </div>
+          <div class="vc-wcs">WCS</div>
+        </div>
+
+        <!-- UCS Icon (Bottom-Left) -->
+        <svg id="ucs-icon" viewBox="0 0 50 50" fill="none">
+          <line x1="10" y1="40" x2="10" y2="10" stroke="#22c55e" stroke-width="1.8"/>
+          <polyline points="7,14 10,9 13,14" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="6" y="7" fill="#22c55e" font-size="8" font-family="Consolas">Y</text>
+          <line x1="10" y1="40" x2="40" y2="40" stroke="#ef4444" stroke-width="1.8"/>
+          <polyline points="36,37 41,40 36,43" stroke="#ef4444" stroke-width="1.5"/>
+          <text x="43" y="43" fill="#ef4444" font-size="8" font-family="Consolas">X</text>
+          <rect x="7" y="37" width="6" height="6" stroke="#9ca3af" stroke-width="1"/>
+        </svg>
+      </main>
+
+      <!-- RIGHT VERTICAL TOOLBAR (Modify & Utility Tools) -->
+      <aside id="right-toolbar" class="side-toolbar">
+        <button class="tool-btn" data-tip="Erase (E) - মুছুন" onclick="clearCanvas()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20H7L3 16c-1-1-1-2.5 0-3.5L13 2.5c1-1 2.5-1 3.5 0l5 5c1 1 1 2.5 0 3.5L12 20"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Copy (CO) - কপি" onclick="logCmd('Command: _COPY')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Mirror (MI) - প্রতিবিম্ব" onclick="logCmd('Command: _MIRROR')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2"/><polygon points="4,17 9,7 9,17"/><polygon points="20,17 15,7 15,17"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Offset (O) - সমান্তরাল লাইন" onclick="logCmd('Command: _OFFSET')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V8h10"/><path d="M8 18v-6h10" stroke="#38bdf8"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Array (AR) - অ্যারে" onclick="logCmd('Command: _ARRAY')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Move (M) - সরানো" onclick="logCmd('Command: _MOVE')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Rotate (RO) - ঘোরানো" onclick="logCmd('Command: _ROTATE')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Scale (SC) - ছোট-বড় করা" onclick="logCmd('Command: _SCALE')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="12" width="8" height="8"/><rect x="4" y="4" width="16" height="16" stroke-dasharray="2 2"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Stretch (S) - টেনে বড় করা" onclick="logCmd('Command: _STRETCH')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4,8 14,8 14,16 4,16"/><line x1="14" y1="12" x2="21" y2="12"/><polyline points="18,9 21,12 18,15"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Trim (TR) - কাটা" onclick="logCmd('Command: _TRIM')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="20" x2="20" y2="4"/><line x1="10" y1="4" x2="10" y2="14" stroke="#f43f5e"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Extend (EX) - বাড়ানো" onclick="logCmd('Command: _EXTEND')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="19" y1="4" x2="19" y2="20"/><line x1="4" y1="12" x2="15" y2="12"/><polyline points="12,9 15,12 12,15"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Fillet (F) - কোণা গোল করা" onclick="logCmd('Command: _FILLET')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10a6 6 0 0 1 6-6h10"/></svg>
+        </button>
+        <button class="tool-btn" data-tip="Explode (X) - আলাদা করা" onclick="logCmd('Command: _EXPLODE')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </aside>
+    </div>
+
+    <!-- 6. BOTTOM COMMAND LINE -->
+    <div id="command-area">
+      <div id="cmd-history" class="mono">
+        <div>Autodesk AutoCAD 2022 - Regenerating model.</div>
+        <div>AutoCAD menu utilities loaded. Ready for Bangla tutorial auto-drawing.</div>
+      </div>
+      <div id="cmd-prompt-row" class="mono">
+        <span class="cmd-label">Command:</span>
+        <span id="cmd-active-text">Type a command or click "শুরু করুন" to auto-draw.</span>
+      </div>
+    </div>
+
+    <!-- 7. STATUS BAR & LAYOUT TABS -->
+    <footer id="status-bar">
+      <div class="layout-tabs">
+        <div class="layout-tab active">Model</div>
+        <div class="layout-tab">Layout1</div>
+        <div class="layout-tab">Layout2</div>
+      </div>
+      <div class="status-right">
+        <div id="coords-display" class="mono">0.0000, 0.0000, 0.0000</div>
+        <button id="st-grid" class="status-toggle on" onclick="toggleGrid()">GRID</button>
+        <button id="st-ortho" class="status-toggle on" onclick="this.classList.toggle('on')">ORTHO</button>
+        <button id="st-osnap" class="status-toggle on" onclick="this.classList.toggle('on')">OSNAP</button>
+        <button id="st-lwt" class="status-toggle" onclick="this.classList.toggle('on')">LWT</button>
+      </div>
+    </footer>
+  </div>
+  </div> <!-- end #stage-frame -->
+
+  <!-- COMPACT BANGLA AUTO-DRAW CONTROL BAR (OUTSIDE 16:9 VIDEO FRAME) -->
+  <div id="auto-draw-bar" class="bangla">
+    <select id="task-select" class="ad-select bangla" title="ড্রয়িং নির্বাচন করুন">
+      <option value="footing">১. ফুটিং প্ল্যান (Plan of Footing)</option>
+      <option value="column">২. কলাম সেকশন (Column Section)</option>
+      <option value="room">৩. রুম প্ল্যান (Room Floor Plan)</option>
+      <option value="rect">৪. আয়তক্ষেত্র (Rectangle)</option>
+      <option value="circle">৫. বৃত্ত (Circle)</option>
+      <option value="line">৬. সরলরেখা (Multi-Line)</option>
+    </select>
+
+    <div class="duration-group">
+      <span>সময় (সে.):</span>
+      <input id="duration-slider" type="range" min="2" max="30" step="1" value="8" style="width:68px;accent-color:#38bdf8;cursor:pointer" />
+      <input id="duration-input" class="duration-num mono" type="number" min="2" max="30" value="8" />
+    </div>
+
+    <button id="btn-start" class="ad-btn primary" onclick="startAutoDraw()">▶ শুরু করুন</button>
+    <button id="btn-pause" class="ad-btn" onclick="togglePause()" disabled>⏸ বিরতি</button>
+    <div id="timer-display" class="timer-pill mono">0.0s / 8.0s</div>
+    <button class="ad-btn danger" onclick="clearCanvas()">↺ রিসেট</button>
+    <button id="btn-grid-toggle" class="ad-btn" onclick="toggleGrid()">গ্রিড</button>
+    <button id="btn-theme-toggle" class="ad-btn" onclick="toggleTheme()">থিম</button>
+    <button class="ad-btn" title="১৬:৯ ফুলস্ক্রিন" onclick="toggleFullscreen()">⛶ ১৬:৯</button>
+    <button class="ad-btn" title="কন্ট্রোল বার লুকান (Esc)" onclick="toggleControlBar(true)">লুকান</button>
+  </div>
+
+  <button id="restore-bar-btn" class="bangla" onclick="toggleControlBar(false)">⚙ কন্ট্রোল বার (Esc)</button>
+
+  <!-- DYNAMIC TOOLTIP -->
+  <div id="cad-tooltip" class="bangla"></div>
+
+  <!-- VIRTUAL MOUSE POINTER -->
+  <div id="virtual-mouse">
+    <div class="vm-crosshair"><div class="vm-pickbox"></div></div>
+    <div class="vm-ripple"></div>
+    <svg class="vm-arrow" viewBox="0 0 24 24" fill="none">
+      <path d="M3 2L19 10.5L11.5 12.5L9 20.5L3 2Z" fill="#00e5ff" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
   </div>
 
   <script>
-    /**
-     * AutoCAD 2022 UI Tutorial Controller
-     * Manages neon zone spotlights, auto-tour playback, and custom screenshot background uploads.
-     */
-    const zones = ['header', 'dimension', 'left', 'right'];
-    let autoTourTimer = null;
-    let currentTourIndex = 0;
+    const canvas = document.getElementById('cad-canvas');
+    const ctx = canvas.getContext('2d');
+    const viewport = document.getElementById('viewport');
+    const gridOverlay = document.getElementById('grid-overlay');
+    const coordsDisplay = document.getElementById('coords-display');
+    const cmdHistory = document.getElementById('cmd-history');
+    const cmdActiveText = document.getElementById('cmd-active-text');
+    const vMouse = document.getElementById('virtual-mouse');
+    const taskSelect = document.getElementById('task-select');
+    const durationSlider = document.getElementById('duration-slider');
+    const durationInput = document.getElementById('duration-input');
+    const timerDisplay = document.getElementById('timer-display');
+    const btnStart = document.getElementById('btn-start');
+    const btnPause = document.getElementById('btn-pause');
 
-    // Clear all active visual highlights and button states
-    function clearAllHighlights() {
-      zones.forEach((z) => {
-        document.getElementById(`zone-${z}`).classList.remove('active');
-        document.getElementById(`badge-${z}`).classList.remove('active');
-        document.getElementById(`btn-${z}`).classList.remove('active-btn');
-      });
-      document.getElementById('cursor-modify').classList.remove('active');
-      document.getElementById('btn-all').classList.remove('active-btn');
-      document.body.classList.remove('focus-mode');
-    }
+    let isGridOn = true;
+    let isLightCanvas = false;
+    let dpr = window.devicePixelRatio || 1;
+    let viewW = 0, viewH = 0;
 
-    // Stop the automatic tour
-    function stopAutoTour() {
-      if (autoTourTimer) {
-        clearInterval(autoTourTimer);
-        autoTourTimer = null;
+    // Auto-draw animation state
+    let animFrame = null;
+    let isDrawing = false;
+    let isPaused = false;
+    let pauseStart = 0;
+    let startTime = 0;
+    let targetDurationMs = 8000;
+    let activePrimitives = [];
+    let loggedSteps = new Set();
+
+    // Freehand drawing state (when idle)
+    let isFreehand = false;
+    let lastFX = 0, lastFY = 0;
+
+    // Sync slider and number input
+    durationSlider.addEventListener('input', () => {
+      durationInput.value = durationSlider.value;
+    // Live coordinates & optional freehand drawing when idle
+    viewport.addEventListener('mousedown', (e) => {
+      if (isDrawing || e.button !== 0) return;
+      const r = viewport.getBoundingClientRect();
+      isFreehand = true;
+      lastFX = e.clientX - r.left;
+      lastFY = e.clientY - r.top;
+    });
+    window.addEventListener('mouseup', () => {
+      isFreehand = false;
+    });
+    viewport.addEventListener('mousemove', (e) => {
+      if (isDrawing) return;
+      const r = viewport.getBoundingClientRect();
+      const cx = e.clientX - r.left;
+      const cy = e.clientY - r.top;
+      coordsDisplay.textContent = `${cx.toFixed(4)}, ${(r.height - cy).toFixed(4)}, 0.0000`;
+      if (isFreehand) {
+        ctx.save();
+        ctx.strokeStyle = isLightCanvas ? '#0284c7' : '#00e5ff';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lastFX, lastFY);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.restore();
+        lastFX = cx;
+        lastFY = cy;
       }
-      const tourBtn = document.getElementById('btn-tour');
-      tourBtn.classList.remove('active-btn');
-      tourBtn.innerHTML = '▶ Play Auto-Tour';
-    }
+    });
 
-    // Spotlight a single UI zone
-    function focusZone(zoneName, fromTour = false) {
-      if (!fromTour) stopAutoTour();
-      clearAllHighlights();
-      document.body.classList.add('focus-mode');
-
-      document.getElementById(`zone-${zoneName}`).classList.add('active');
-      document.getElementById(`badge-${zoneName}`).classList.add('active');
-      document.getElementById(`btn-${zoneName}`).classList.add('active-btn');
-
-      if (zoneName === 'header') {
-        document.getElementById('cursor-modify').classList.add('active');
-      }
-    }
-
-    // Show all neon callouts simultaneously
-    function showAllZones() {
-      stopAutoTour();
-      clearAllHighlights();
-      zones.forEach((z) => {
-        document.getElementById(`zone-${z}`).classList.add('active');
-        document.getElementById(`badge-${z}`).classList.add('active');
-      });
-      document.getElementById('cursor-modify').classList.add('active');
-      document.getElementById('btn-all').classList.add('active-btn');
-    }
-
-    // Reset screen to clean AutoCAD view
-    function resetView() {
-      stopAutoTour();
-      clearAllHighlights();
-    }
-
-    // Toggle Play / Pause Auto-Tour for effortless screen recording
-    function toggleAutoTour() {
-      if (autoTourTimer) {
-        stopAutoTour();
-        return;
-      }
-      const tourBtn = document.getElementById('btn-tour');
-      tourBtn.classList.add('active-btn');
-      tourBtn.innerHTML = '⏸ Stop Auto-Tour';
-
-      // Start immediately on first zone
-      focusZone(zones[currentTourIndex], true);
-      autoTourTimer = setInterval(() => {
-        currentTourIndex = (currentTourIndex + 1) % (zones.length + 1);
-        if (currentTourIndex === zones.length) {
-          // Final beat shows all zones together
-          clearAllHighlights();
-          zones.forEach((z) => {
-            document.getElementById(`zone-${z}`).classList.add('active');
-            document.getElementById(`badge-${z}`).classList.add('active');
-          });
-          document.getElementById('cursor-modify').classList.add('active');
-          document.getElementById('btn-all').classList.add('active-btn');
+    // Hover tooltips for Left & Right toolbar buttons
+    const tooltip = document.getElementById('cad-tooltip');
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('mouseenter', () => {
+        const tip = btn.getAttribute('data-tip');
+        if (!tip) return;
+        const r = btn.getBoundingClientRect();
+        tooltip.textContent = tip;
+        tooltip.style.display = 'block';
+        tooltip.style.top = `${r.top + 2}px`;
+        if (btn.closest('#left-toolbar')) {
+          tooltip.style.left = `${r.right + 8}px`;
+          tooltip.style.right = 'auto';
         } else {
-          focusZone(zones[currentTourIndex], true);
+          tooltip.style.left = 'auto';
+          tooltip.style.right = `${window.innerWidth - r.left + 8}px`;
         }
-      }, 3600);
+      });
+      btn.addEventListener('mouseleave', () => {
+        tooltip.style.display = 'none';
+      });
+    });
+
+    function logCmd(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      cmdHistory.appendChild(div);
+      while (cmdHistory.children.length > 18) cmdHistory.removeChild(cmdHistory.firstChild);
+      cmdHistory.scrollTop = cmdHistory.scrollHeight;
+      cmdActiveText.textContent = text.replace(/^Command:\s*/, '');
     }
 
-    // Allow users to upload their own AutoCAD screenshot directly behind the neon overlays
-    function handleBgUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const bgLayer = document.getElementById('custom-bg-layer');
-        const mockup = document.getElementById('cad-mockup');
-        bgLayer.style.backgroundImage = `url('${e.target.result}')`;
-        bgLayer.style.display = 'block';
-        mockup.style.opacity = '0';
+    function toggleGrid() {
+      isGridOn = !isGridOn;
+      gridOverlay.classList.toggle('hidden', !isGridOn);
+      document.getElementById('st-grid').classList.toggle('on', isGridOn);
+    }
+
+    function toggleTheme() {
+      isLightCanvas = !isLightCanvas;
+      document.body.classList.toggle('light-canvas', isLightCanvas);
+      if (activePrimitives.length > 0 && !isDrawing) {
+        renderAtProgress(1);
+      }
+    }
+
+    function toggleControlBar(hide) {
+      document.getElementById('auto-draw-bar').classList.toggle('minimized', hide);
+      document.getElementById('restore-bar-btn').classList.toggle('show', hide);
+      document.body.classList.toggle('controls-hidden', hide);
+      setTimeout(resizeCanvas, 260);
+    }
+
+    function toggleFullscreen() {
+      const frame = document.getElementById('stage-frame');
+      if (!document.fullscreenElement) {
+        (frame.requestFullscreen ? frame.requestFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Press Escape to hide/show controls cleanly during recording
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const bar = document.getElementById('auto-draw-bar');
+        toggleControlBar(!bar.classList.contains('minimized'));
+      }
+    });
+
+    function selectTask(taskKey) {
+      taskSelect.value = taskKey;
+      startAutoDraw();
+    }
+
+    function clearCanvas() {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      isDrawing = false;
+      isPaused = false;
+      activePrimitives = [];
+      ctx.clearRect(0, 0, viewW, viewH);
+      vMouse.classList.remove('active');
+      btnPause.disabled = true;
+      btnPause.textContent = '⏸ বিরতি';
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      const dur = Math.max(2, Math.min(30, Number(durationInput.value) || 8));
+      timerDisplay.textContent = `0.0s / ${dur.toFixed(1)}s`;
+      logCmd('Command: _ERASE All objects cleared.');
+    }
+
+    // Color adaptation for Dark vs White CAD background
+    function resolveColor(c) {
+      if (!isLightCanvas) return c;
+      if (c === '#ffffff') return '#111827';
+      if (c === '#00e5ff') return '#0284c7';
+      if (c === '#facc15') return '#b45309';
+      if (c === '#22c55e') return '#15803d';
+      if (c === '#94a3b8') return '#475569';
+      return c;
+    }
+
+    // =========================================
+    // CAD GEOMETRY GENERATORS (Normalized to center)
+    // =========================================
+    function buildTask(taskKey) {
+      const cx = viewW / 2;
+      const cy = viewH / 2 - 28;
+      const p = [];
+
+      const addLine = (x1, y1, x2, y2, color, width = 2, dash = [], cmd = '') =>
+        p.push({ type: 'line', x1, y1, x2, y2, color, width, dash, cmd });
+      const addRect = (x, y, w, h, color, width = 2, dash = [], cmd = '') => {
+        addLine(x, y, x + w, y, color, width, dash, cmd);
+        addLine(x + w, y, x + w, y + h, color, width, dash);
+        addLine(x + w, y + h, x, y + h, color, width, dash);
+        addLine(x, y + h, x, y, color, width, dash);
       };
-      reader.readAsDataURL(file);
+      const addCircle = (x, y, r, color, width = 2, fill = false, cmd = '') =>
+        p.push({ type: 'circle', x, y, r, color, width, fill, cmd });
+      const addArc = (x, y, r, sa, ea, color, width = 1.6, dash = [], cmd = '') =>
+        p.push({ type: 'arc', x, y, r, sa, ea, color, width, dash, cmd });
+      const addText = (x, y, text, color = '#22c55e', size = 12) =>
+        p.push({ type: 'text', x, y, text, color, size });
+
+      if (taskKey === 'footing') {
+        const s = Math.min(viewW, viewH) * 0.42;
+        const inner = s * 0.42;
+        const cw = s * 0.16, ch = s * 0.22;
+        addRect(cx - s/2, cy - s/2, s, s, '#00e5ff', 2.4, [], '_RECTANG Specify first corner point:');
+        addRect(cx - inner/2, cy - inner/2, inner, inner, '#94a3b8', 1.4, [], '_OFFSET Stepped footing inner edge:');
+        addLine(cx - s/2, cy - s/2, cx - inner/2, cy - inner/2, '#94a3b8', 1.1, [4, 4], '_LINE Slope line:');
+        addLine(cx + s/2, cy - s/2, cx + inner/2, cy - inner/2, '#94a3b8', 1.1, [4, 4]);
+        addLine(cx + s/2, cy + s/2, cx + inner/2, cy + inner/2, '#94a3b8', 1.1, [4, 4]);
+        addLine(cx - s/2, cy + s/2, cx - inner/2, cy + inner/2, '#94a3b8', 1.1, [4, 4]);
+        addRect(cx - cw/2, cy - ch/2, cw, ch, '#ef4444', 2.4, [], '_RECTANG Drawing RCC Column:');
+        // Section A-A Centerline
+        addLine(cx - s/2 - 34, cy, cx + s/2 + 34, cy, '#facc15', 1.5, [10, 4, 2, 4], '_LINE Section A-A centerline:');
+        addText(cx - s/2 - 44, cy + 4, 'A', '#facc15', 14);
+        addText(cx + s/2 + 44, cy + 4, 'A', '#facc15', 14);
+        // Dimensions
+        addLine(cx - s/2, cy - s/2 - 18, cx + s/2, cy - s/2 - 18, '#22c55e', 1.2, [], '_DIMLINEAR Footing Width:');
+        addText(cx, cy - s/2 - 24, "6'-0\" × 6'-0\"", '#22c55e', 12);
+        addText(cx, cy + s/2 + 22, 'Plan of Footing (ফুটিং প্ল্যান)', '#00e5ff', 13);
+        return { toolId: 'tool-rect', items: p };
+      }
+
+      if (taskKey === 'column') {
+        const w = 136, h = 190;
+        const pad = 18;
+        addRect(cx - w/2, cy - h/2, w, h, '#00e5ff', 2.5, [], '_RECTANG Concrete column outline:');
+        addRect(cx - w/2 + pad, cy - h/2 + pad, w - pad*2, h - pad*2, '#22c55e', 1.8, [], '_OFFSET Stirrup / Tie (10mm @ 6" c/c):');
+        const rebars = [
+          [cx - w/2 + pad + 6, cy - h/2 + pad + 6],
+          [cx + w/2 - pad - 6, cy - h/2 + pad + 6],
+          [cx - w/2 + pad + 6, cy],
+          [cx + w/2 - pad - 6, cy],
+          [cx - w/2 + pad + 6, cy + h/2 - pad - 6],
+          [cx + w/2 - pad - 6, cy + h/2 - pad - 6]
+        ];
+        rebars.forEach(([rx, ry], idx) => {
+          addCircle(rx, ry, 6.5, '#ef4444', 2, true, idx === 0 ? '_CIRCLE Placing 6-16mm Ø main bars:' : '');
+        });
+        addLine(cx - w/2, cy - h/2 - 18, cx + w/2, cy - h/2 - 18, '#facc15', 1.2, [], '_DIMLINEAR Column width:');
+        addText(cx, cy - h/2 - 24, '12"', '#facc15', 12);
+        addText(cx + w/2 + 26, cy + 4, '18"', '#facc15', 12);
+        addText(cx, cy + h/2 + 24, 'Column Section • 6-16mm Ø', '#00e5ff', 13);
+        return { toolId: 'tool-circle', items: p };
+      }
+
+      if (taskKey === 'room') {
+        const w = 280, h = 190, wall = 14;
+        addRect(cx - w/2, cy - h/2, w, h, '#00e5ff', 2.4, [], '_RECTANG Outer wall boundary:');
+        addRect(cx - w/2 + wall, cy - h/2 + wall, w - wall*2, h - wall*2, '#00e5ff', 1.6, [], '_OFFSET 5" brick wall thickness:');
+        // Door leaf & swing arc
+        const dx = cx - w/2 + 38, dy = cy + h/2 - wall;
+        addLine(dx, dy, dx, dy - 52, '#facc15', 2.2, [], '_LINE Door leaf (3\'-0"):');
+        addArc(dx, dy, 52, -Math.PI/2, 0, '#facc15', 1.3, [4, 3], '_ARC Door swing:');
+        // Window indicator on top wall
+        addLine(cx - 38, cy - h/2, cx + 38, cy - h/2, '#22c55e', 3, [], '_LINE Window opening (W1):');
+        addLine(cx - 38, cy - h/2 + wall/2, cx + 38, cy - h/2 + wall/2, '#22c55e', 1.5);
+        addText(cx, cy - h/2 - 14, "W1 (4'-0\")", '#22c55e', 11);
+        addText(cx, cy - 4, "BEDROOM", '#ffffff', 14);
+        addText(cx, cy + 16, "12'-0\" × 10'-0\"", '#facc15', 12);
+        return { toolId: 'tool-pline', items: p };
+      }
+
+      if (taskKey === 'rect') {
+        const w = 260, h = 150;
+        addRect(cx - w/2, cy - h/2, w, h, '#00e5ff', 2.6, [], '_RECTANG Specify first corner point:');
+        addLine(cx - w/2, cy - h/2 - 18, cx + w/2, cy - h/2 - 18, '#22c55e', 1.2, [], '_DIMLINEAR Width:');
+        addText(cx, cy - h/2 - 24, "10'-0\"", '#22c55e', 12);
+        addLine(cx + w/2 + 18, cy - h/2, cx + w/2 + 18, cy + h/2, '#22c55e', 1.2);
+        addText(cx + w/2 + 40, cy + 4, "6'-0\"", '#22c55e', 12);
+        return { toolId: 'tool-rect', items: p };
+      }
+
+      if (taskKey === 'circle') {
+        const r = 92;
+        addCircle(cx, cy, r, '#00e5ff', 2.6, false, '_CIRCLE Specify center point for circle:');
+        addLine(cx - r - 18, cy, cx + r + 18, cy, '#facc15', 1.2, [8, 4, 2, 4], '_LINE Centerline:');
+        addLine(cx, cy - r - 18, cx, cy + r + 18, '#facc15', 1.2, [8, 4, 2, 4]);
+        addLine(cx, cy, cx + r * 0.707, cy - r * 0.707, '#22c55e', 1.6, [], '_DIMRADIUS Specify radius:');
+        addText(cx + r * 0.85, cy - r * 0.82, "R = 4'-6\"", '#22c55e', 12);
+        return { toolId: 'tool-circle', items: p };
+      }
+
+      // Multi-segment Line
+      const pts = [
+        [cx - 160, cy + 50],
+        [cx - 60, cy - 60],
+        [cx + 30, cy - 10],
+        [cx + 100, cy - 75],
+        [cx + 165, cy + 40],
+        [cx - 160, cy + 50]
+      ];
+      for (let i = 0; i < pts.length - 1; i++) {
+        addLine(pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1], '#00e5ff', 2.5, [], i === 0 ? '_LINE Specify first point:' : '_LINE Specify next point:');
+      }
+      addText(cx, cy + 80, 'Multi-Segment Polyline / Polygon', '#facc15', 12);
+      return { toolId: 'tool-line', items: p };
     }
 
-    // Start in "Show All" mode on load so the presentation looks impressive immediately
-    window.onload = function () {
-      showAllZones();
+    // Render all primitives up to normalized progress [0..1]
+    function renderAtProgress(progress) {
+      ctx.clearRect(0, 0, viewW, viewH);
+      const total = activePrimitives.length;
+      if (total === 0) return { x: viewW / 2, y: viewH / 2 };
+
+      const scaled = progress * total;
+      const fullCount = Math.floor(scaled);
+      const partT = scaled - fullCount;
+
+      let cursorX = viewW / 2, cursorY = viewH / 2;
+
+      for (let i = 0; i < Math.min(total, fullCount + 1); i++) {
+        const item = activePrimitives[i];
+        const t = i < fullCount ? 1 : partT;
+        if (item.cmd && !loggedSteps.has(i)) {
+          loggedSteps.add(i);
+          logCmd(`Command: ${item.cmd}`);
+        }
+        const col = resolveColor(item.color);
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = item.width || 2;
+        ctx.lineCap = 'round';
+        if (item.dash && item.dash.length) ctx.setLineDash(item.dash);
+
+        if (item.type === 'line') {
+          const ex = item.x1 + (item.x2 - item.x1) * t;
+          const ey = item.y1 + (item.y2 - item.y1) * t;
+          ctx.beginPath();
+          ctx.moveTo(item.x1, item.y1);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          cursorX = ex; cursorY = ey;
+        } else if (item.type === 'circle') {
+          const ea = Math.PI * 2 * t;
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, item.r, 0, ea);
+          if (item.fill && t >= 0.95) ctx.fill();
+          ctx.stroke();
+          cursorX = item.x + Math.cos(ea) * item.r;
+          cursorY = item.y + Math.sin(ea) * item.r;
+        } else if (item.type === 'arc') {
+          const ea = item.sa + (item.ea - item.sa) * t;
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, item.r, item.sa, ea);
+          ctx.stroke();
+          cursorX = item.x + Math.cos(ea) * item.r;
+          cursorY = item.y + Math.sin(ea) * item.r;
+        } else if (item.type === 'text' && t > 0.3) {
+          ctx.font = `600 ${item.size}px 'Hind Siliguri', 'Consolas', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(item.text, item.x, item.y);
+          cursorX = item.x; cursorY = item.y;
+        }
+        ctx.restore();
+      }
+      return { x: cursorX, y: cursorY };
+    }
+
+    function setVirtualMouseScreenPos(sx, sy) {
+      vMouse.style.transform = `translate(${sx}px, ${sy}px)`;
+    }
+
+    function triggerMouseClick() {
+      vMouse.classList.remove('clicking');
+      void vMouse.offsetWidth;
+      vMouse.classList.add('clicking');
+    }
+
+    // Start Auto-Draw with Virtual Mouse going to toolbar first
+    function startAutoDraw() {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const taskKey = taskSelect.value;
+      const durationSec = Math.max(2, Math.min(30, Number(durationInput.value) || 8));
+      targetDurationMs = durationSec * 1000;
+
+      const built = buildTask(taskKey);
+      activePrimitives = built.items;
+      loggedSteps = new Set();
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      isDrawing = true;
+      isPaused = false;
+      btnPause.disabled = false;
+      btnPause.textContent = '⏸ বিরতি';
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+
+      const toolBtn = document.getElementById(built.toolId);
+      const vpRect = viewport.getBoundingClientRect();
+      const toolRect = toolBtn ? toolBtn.getBoundingClientRect() : { left: 16, top: 200, width: 24, height: 24 };
+      const toolX = toolRect.left + toolRect.width / 2;
+      const toolY = toolRect.top + toolRect.height / 2;
+
+      vMouse.classList.add('active');
+      const clickPhaseMs = 550; // Move to toolbar & click
+      const drawPhaseMs = targetDurationMs - clickPhaseMs;
+      startTime = performance.now();
+
+      function tick(now) {
+        if (!isDrawing) return;
+        if (isPaused) {
+          animFrame = requestAnimationFrame(tick);
+          return;
+        }
+        const elapsed = now - startTime;
+        const clampedSec = Math.min(elapsed, targetDurationMs) / 1000;
+        timerDisplay.textContent = `${clampedSec.toFixed(1)}s / ${durationSec.toFixed(1)}s`;
+
+        if (elapsed < clickPhaseMs) {
+          const t = elapsed / clickPhaseMs;
+          const sx = (vpRect.left + viewW * 0.45) + (toolX - (vpRect.left + viewW * 0.45)) * t;
+          const sy = (vpRect.top + viewH * 0.45) + (toolY - (vpRect.top + viewH * 0.45)) * t;
+          setVirtualMouseScreenPos(sx, sy);
+          if (t > 0.85 && toolBtn && !toolBtn.classList.contains('active')) {
+            toolBtn.classList.add('active');
+            triggerMouseClick();
+          }
+        } else {
+          const progress = Math.min(1, (elapsed - clickPhaseMs) / Math.max(400, drawPhaseMs));
+          const pos = renderAtProgress(progress);
+          setVirtualMouseScreenPos(vpRect.left + pos.x, vpRect.top + pos.y);
+          coordsDisplay.textContent = `${pos.x.toFixed(4)}, ${(viewH - pos.y).toFixed(4)}, 0.0000`;
+        }
+
+        if (elapsed < targetDurationMs) {
+          animFrame = requestAnimationFrame(tick);
+        } else {
+          isDrawing = false;
+          btnPause.disabled = true;
+          vMouse.classList.remove('active');
+          logCmd(`Command: Done! Completed in ${durationSec.toFixed(1)}s.`);
+        }
+      }
+
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    function togglePause() {
+      if (!isDrawing) return;
+      isPaused = !isPaused;
+      if (isPaused) {
+        pauseStart = performance.now();
+        btnPause.textContent = '▶ চালু করুন';
+        logCmd('Command: _PAUSE Drawing paused.');
+      } else {
+        startTime += performance.now() - pauseStart;
+        btnPause.textContent = '⏸ বিরতি';
+        logCmd('Command: _RESUME Resuming drawing...');
+      }
+    }
+
+    window.onload = () => {
+      resizeCanvas();
     };
   </script>
 </body>
