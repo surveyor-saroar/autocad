@@ -1020,6 +1020,7 @@
   <!-- COMPACT BANGLA AUTO-DRAW CONTROL BAR (OUTSIDE 16:9 VIDEO FRAME) -->
   <div id="auto-draw-bar" class="bangla">
     <select id="task-select" class="ad-select bangla" title="ড্রয়িং নির্বাচন করুন">
+      <option value="trapezium" selected>০. ট্রাপিজিয়াম (5/5 ফিট)</option>
       <option value="footing">১. ফুটিং প্ল্যান (Plan of Footing)</option>
       <option value="column">২. কলাম সেকশন (Column Section)</option>
       <option value="room">৩. রুম প্ল্যান (Room Floor Plan)</option>
@@ -1030,13 +1031,13 @@
 
     <div class="duration-group">
       <span>সময় (সে.):</span>
-      <input id="duration-slider" type="range" min="2" max="30" step="1" value="8" style="width:68px;accent-color:#38bdf8;cursor:pointer" />
-      <input id="duration-input" class="duration-num mono" type="number" min="2" max="30" value="8" />
+      <input id="duration-slider" type="range" min="2" max="30" step="1" value="15" style="width:68px;accent-color:#38bdf8;cursor:pointer" />
+      <input id="duration-input" class="duration-num mono" type="number" min="2" max="30" value="15" />
     </div>
 
     <button id="btn-start" class="ad-btn primary" onclick="startAutoDraw()">▶ শুরু করুন</button>
     <button id="btn-pause" class="ad-btn" onclick="togglePause()" disabled>⏸ বিরতি</button>
-    <div id="timer-display" class="timer-pill mono">0.0s / 8.0s</div>
+    <div id="timer-display" class="timer-pill mono">0.0s / 15.0s</div>
     <button class="ad-btn danger" onclick="clearCanvas()">↺ রিসেট</button>
     <button id="btn-grid-toggle" class="ad-btn" onclick="toggleGrid()">গ্রিড</button>
     <button id="btn-theme-toggle" class="ad-btn" onclick="toggleTheme()">থিম</button>
@@ -1085,7 +1086,7 @@
     let isPaused = false;
     let pauseStart = 0;
     let startTime = 0;
-    let targetDurationMs = 8000;
+    let targetDurationMs = 15000;
     let activePrimitives = [];
     let loggedSteps = new Set();
 
@@ -1213,7 +1214,7 @@
       btnPause.disabled = true;
       btnPause.textContent = '⏸ বিরতি';
       document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-      const dur = Math.max(2, Math.min(30, Number(durationInput.value) || 8));
+      const dur = Math.max(2, Math.min(30, Number(durationInput.value) || 15));
       timerDisplay.textContent = `0.0s / ${dur.toFixed(1)}s`;
       logCmd('Command: _ERASE All objects cleared.');
     }
@@ -1249,8 +1250,67 @@
         p.push({ type: 'circle', x, y, r, color, width, fill, cmd });
       const addArc = (x, y, r, sa, ea, color, width = 1.6, dash = [], cmd = '') =>
         p.push({ type: 'arc', x, y, r, sa, ea, color, width, dash, cmd });
-      const addText = (x, y, text, color = '#22c55e', size = 12) =>
-        p.push({ type: 'text', x, y, text, color, size });
+      const addPolyFill = (points, fillStyle, cmd = '') =>
+        p.push({ type: 'polyFill', points, fillStyle, cmd });
+      const addText = (x, y, text, color = '#22c55e', size = 12, cmd = '') =>
+        p.push({ type: 'text', x, y, text, color, size, cmd });
+
+      if (taskKey === 'trapezium') {
+        const scale = Math.min(viewW, viewH) * 0.082; // Architectural CAD scale
+        const bottomW = 7 * scale; // 7'-0"
+        const topW = 3 * scale;    // 3'-0"
+        const h = 5 * scale;       // 5'-0"
+
+        const bl = { x: cx - bottomW / 2, y: cy + h / 2 };
+        const br = { x: cx + bottomW / 2, y: cy + h / 2 };
+        const tr = { x: cx + topW / 2, y: cy - h / 2 };
+        const tl = { x: cx - topW / 2, y: cy - h / 2 };
+
+        // Step 2: Smoothly draw symmetric trapezium perimeter using Polyline
+        addLine(bl.x, bl.y, br.x, br.y, '#00e5ff', 2.8, [], "_PLINE Start point -> Bottom base 7'-0\"");
+        addLine(br.x, br.y, tr.x, tr.y, '#00e5ff', 2.8, [], "_PLINE Right slanted side 5'-5\" (5.39')");
+        addLine(tr.x, tr.y, tl.x, tl.y, '#00e5ff', 2.8, [], "_PLINE Top base 3'-0\"");
+        addLine(tl.x, tl.y, bl.x, bl.y, '#00e5ff', 2.8, [], "_PLINE Left slanted side 5'-5\" (5.39') -> Close");
+
+        // Step 3: Translucent CAD hatch fill & dashed vertical height line
+        addPolyFill([bl, br, tr, tl], 'rgba(0, 229, 255, 0.14)', '_HATCH Applying translucent cyan fill...');
+        addLine(cx, tl.y, cx, bl.y, '#facc15', 1.6, [8, 5], "_LINE Vertical height h = 5'-0\"");
+
+        // Step 4: Architectural CAD dimension lines with extension ticks
+        // Bottom dimension (7'-0")
+        const bDimY = bl.y + 24;
+        addLine(bl.x, bl.y + 4, bl.x, bDimY + 6, '#22c55e', 1.1, [], "_DIMLINEAR Bottom base: 7'-0\"");
+        addLine(br.x, br.y + 4, br.x, bDimY + 6, '#22c55e', 1.1);
+        addLine(bl.x, bDimY, br.x, bDimY, '#22c55e', 1.4);
+        addLine(bl.x - 5, bDimY + 5, bl.x + 5, bDimY - 5, '#22c55e', 1.8);
+        addLine(br.x - 5, bDimY + 5, br.x + 5, bDimY - 5, '#22c55e', 1.8);
+        addText(cx, bDimY + 15, "7'-0\"", '#22c55e', 12.5);
+
+        // Top dimension (3'-0")
+        const tDimY = tl.y - 22;
+        addLine(tl.x, tl.y - 4, tl.x, tDimY - 6, '#22c55e', 1.1, [], "_DIMLINEAR Top base: 3'-0\"");
+        addLine(tr.x, tr.y - 4, tr.x, tDimY - 6, '#22c55e', 1.1);
+        addLine(tl.x, tDimY, tr.x, tDimY, '#22c55e', 1.4);
+        addLine(tl.x - 5, tDimY + 5, tl.x + 5, tDimY - 5, '#22c55e', 1.8);
+        addLine(tr.x - 5, tDimY + 5, tr.x + 5, tDimY - 5, '#22c55e', 1.8);
+        addText(cx, tDimY - 8, "3'-0\"", '#22c55e', 12.5);
+
+        // Left & Right slanted side labels (5'-5" / 5.39')
+        addText((bl.x + tl.x) / 2 - 42, cy - 2, "5'-5\"", '#00e5ff', 12, "_DIMALIGNED Left side: 5'-5\" (5.39')");
+        addText((bl.x + tl.x) / 2 - 42, cy + 14, "(5.39')", '#94a3b8', 10.5);
+        addText((br.x + tr.x) / 2 + 42, cy - 2, "5'-5\"", '#00e5ff', 12, "_DIMALIGNED Right side: 5'-5\" (5.39')");
+        addText((br.x + tr.x) / 2 + 42, cy + 14, "(5.39')", '#94a3b8', 10.5);
+
+        // Inside height label
+        addText(cx + 34, cy - h * 0.28, "h = 5'-0\"", '#facc15', 11.5);
+
+        // Step 5: Area Calculation Callout inside the trapezium
+        addText(cx, cy + 4, 'AREA = 25.00 SQ. FT.', '#ffffff', 13, "Area = ((7' + 3') / 2) × 5' = 25.00 sq.ft.");
+        addText(cx, cy + 23, '(২৫.০০ বর্গফুট)', '#facc15', 12.5);
+        addText(cx, bDimY + 34, 'ট্রাপিজিয়াম (5/5 ফিট গড়)', '#00e5ff', 13);
+
+        return { toolId: 'tool-pline', items: p };
+      }
 
       if (taskKey === 'footing') {
         const s = Math.min(viewW, viewH) * 0.42;
@@ -1400,6 +1460,17 @@
           ctx.stroke();
           cursorX = item.x + Math.cos(ea) * item.r;
           cursorY = item.y + Math.sin(ea) * item.r;
+        } else if (item.type === 'polyFill' && item.points.length) {
+          ctx.globalAlpha = t;
+          ctx.fillStyle = item.fillStyle;
+          ctx.beginPath();
+          ctx.moveTo(item.points[0].x, item.points[0].y);
+          for (let k = 1; k < item.points.length; k++) {
+            ctx.lineTo(item.points[k].x, item.points[k].y);
+          }
+          ctx.closePath();
+          ctx.fill();
+          cursorX = viewW / 2; cursorY = viewH / 2 - 28;
         } else if (item.type === 'text' && t > 0.3) {
           ctx.font = `600 ${item.size}px 'Hind Siliguri', 'Consolas', sans-serif`;
           ctx.textAlign = 'center';
@@ -1425,7 +1496,7 @@
     function startAutoDraw() {
       if (animFrame) cancelAnimationFrame(animFrame);
       const taskKey = taskSelect.value;
-      const durationSec = Math.max(2, Math.min(30, Number(durationInput.value) || 8));
+      const durationSec = Math.max(2, Math.min(30, Number(durationInput.value) || 15));
       targetDurationMs = durationSec * 1000;
 
       const built = buildTask(taskKey);
